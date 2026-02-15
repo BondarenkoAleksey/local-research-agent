@@ -1,0 +1,11 @@
+fastapi
+uvicorn[standard]
+langchain
+langgraph
+langchain-community
+pydantic
+python-dotenv
+httpx
+duckduckgo-search
+wikipedia
+structlog
