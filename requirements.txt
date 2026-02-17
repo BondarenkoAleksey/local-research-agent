@@ -1,8 +1,10 @@
 fastapi
 uvicorn[standard]
 langchain
-langgraph
 langchain-community
+langchain-experimental>=0.0.50
+langchainhub>=0.1.0
+langgraph
 pydantic
 python-dotenv
 httpx

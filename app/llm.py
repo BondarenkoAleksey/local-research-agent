@@ -1,4 +1,4 @@
-from langchain_community.chat_models import ChatOllama
+from langchain_ollama import ChatOllama
 from langchain_core.messages import HumanMessage, AIMessage
 from app.core.config import settings
 import structlog
@@ -12,7 +12,7 @@ def get_llm():
         model=settings.model_name,
         temperature=settings.temperature,
         max_tokens=settings.max_tokens,
-        # можно добавить format="json" позже, когда будем делать structured output
+        # format="json",
     )
     logger.info("LLM initialized", model=settings.model_name)
     return llm
