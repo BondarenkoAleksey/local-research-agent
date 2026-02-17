@@ -1,8 +1,9 @@
 from fastapi import FastAPI, HTTPException
-from pydantic import BaseModel
+from pydantic import BaseModel               # ← вот эту строку добавь
 from langchain_core.messages import HumanMessage
 from app.core.config import settings
 from app.llm import get_llm
+from app.agent.graph import run_agent
 import structlog
 
 logger = structlog.get_logger()
@@ -15,35 +16,23 @@ app = FastAPI(
 
 llm = get_llm()  # инициализируем один раз при старте
 
+# Новый эндпоинт
+class AgentRequest(BaseModel):
+    query: str
+    thread_id: str = "default"  # для памяти в будущем
 
-class ChatRequest(BaseModel):
-    message: str
-
-
-class ChatResponse(BaseModel):
-    response: str
+class AgentResponse(BaseModel):
+    answer: str
     model: str
 
-
-@app.get("/health")
-async def health_check():
-    return {"status": "healthy", "model": settings.model_name}
-
-
-@app.post("/chat", response_model=ChatResponse)
-async def simple_chat(request: ChatRequest):
+@app.post("/agent", response_model=AgentResponse)
+async def run_research_agent(request: AgentRequest):
     try:
-        logger.info("Received chat request", message=request.message[:100])
-
-        messages = [HumanMessage(content=request.message)]
-        response = llm.invoke(messages)
-
-        logger.info("LLM response received", length=len(response.content))
-
-        return ChatResponse(
-            response=response.content.strip(),
+        answer = run_agent(request.query, request.thread_id)
+        return AgentResponse(
+            answer=answer,
             model=settings.model_name
         )
     except Exception as e:
-        logger.error("Error in /chat endpoint", error=str(e))
-        raise HTTPException(status_code=500, detail=f"LLM error: {str(e)}")
+        logger.error("Agent error", error=str(e))
+        raise HTTPException(status_code=500, detail=str(e))
